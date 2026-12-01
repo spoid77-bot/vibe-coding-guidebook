@@ -56,11 +56,12 @@ function renderControls(){
 }
 function card(t){const fav=record.favorites.includes(t.id);return `<article class="card" id="${t.id}" data-card="${t.id}"><div class="card-top"><div class="meta"><div class="badges"><span class="badge ${t.type==='스킬'?'skill':t.type==='기초 개념'?'basic':''}">${esc(t.category)}</span>${t.added?'<span class="new-badge">추가</span>':''}</div><button class="favorite" data-favorite="${t.id}" aria-label="${esc(t.title)} 즐겨찾기" aria-pressed="${fav}" title="즐겨찾기">${fav?'★':'☆'}</button></div><div class="term-line"><h3>${esc(t.title)}</h3><button class="term-detail has-tip" data-detail="${t.id}" aria-label="${esc(t.title)} 요청문 자세히" aria-haspopup="dialog" data-tooltip="요청문 자세히"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h5l2 2 2-2h5v12h-5l-2 1-2-1H3zM10 6v11M5 8h2M13 8h2M5 11h2M13 11h2"/></svg></button></div><span class="en">${esc(t.en)}</span><p class="description">${esc(t.description)}</p></div><div class="preview-label">${t.demo?'직접 눌러 보세요 · UI 체험':'가상 예제 · AI 실행 아님'}</div><div class="preview ${t.demo?'':'concept-preview'}">${t.demo?`<iframe loading="lazy" sandbox="allow-scripts" title="${esc(t.title)} 동작 체험" data-demo="${t.demo}"></iframe>`:experienceView(t)}</div></article>`;}
 function render(){
+ if(location.hash==='#codex-cli'&&category!=='Codex CLI')history.replaceState(null,'',location.pathname+location.search);
  renderControls();const words=$('#q').value.trim().split(/\s+/).filter(Boolean).map(norm), sit=situations.find(x=>x[0]===situation),querySit=situations.find(x=>norm(x[0])===norm($('#q').value)),courseIds=course>=0?COURSES[course].ids:null;
  let list=ITEMS.filter(t=>(tab==='전체'||(tab==='즐겨찾기'?record.favorites.includes(t.id):t.type===tab))&&(category==='전체'||t.category===category)&&(!sit||sit[1].includes(t.id))&&(!courseIds||courseIds.includes(t.id))&&(querySit?querySit[1].includes(t.id):words.every(w=>norm([t.title,t.en,t.tags,t.description,t.category,t.source,t.keywords,t.id==='ui-drawer'?'옆에서 나오는 메뉴':''].join(' ')).includes(w))));
  if(courseIds)list.sort((a,b)=>courseIds.indexOf(a.id)-courseIds.indexOf(b.id));
  if($('#sort').value==='name')list.sort((a,b)=>a.title.localeCompare(b.title,'ko'));
- $('#list-title').textContent=course>=0?COURSES[course].title:situation||((tab==='전체'?'전체':tab)+' 가이드');$('#count').textContent=`${list.length}개 / 전체 ${ITEMS.length}개`;
+ $('#list-title').textContent=category==='Codex CLI'?'Codex CLI 실전 가이드':course>=0?COURSES[course].title:situation||((tab==='전체'?'전체':tab)+' 가이드');$('#count').textContent=`${list.length}개 / 전체 ${ITEMS.length}개`;
  $('#clear').hidden=!(words.length||category!=='전체'||situation||course>=0||tab!=='전체');
  $('#context-note').textContent=tab==='스킬'?'스킬의 사용 조건·출처·요청문은 상세에서 확인하세요. 설치되어 있어야 사용할 수 있으며, 체험은 실제 실행이 아닙니다.':'';
  $('#main').innerHTML=list.map(card).join('')||`<div class="empty"><h3>${tab==='즐겨찾기'?'아직 즐겨찾은 카드가 없어요.':'조건에 맞는 카드가 없어요.'}</h3><p>${tab==='즐겨찾기'?'카드 오른쪽의 별을 눌러 모아 보세요.':'검색어를 줄이거나 분류·상황 조건을 초기화해 보세요.'}</p><button data-reset>전체 카드 보기</button></div>`;
@@ -84,6 +85,11 @@ function detail(id){const t=ITEMS.find(x=>x.id===id);if(!t)return;activeItem=t;r
  let body=`<span class="en">${esc(t.en)} · ${esc(t.level)}</span><p>${esc(t.description)}</p>${t.when?`<h3>언제 쓰나요?</h3><p>${esc(t.when)}</p>`:''}`;
  if(t.type==='스킬')body+=`<div class="notice">${t.verified?'GitHub 스킬 원문 확인 · 2026.10.27':'기존 사전 수록 · 개별 스킬의 최신 원문·설치 절차는 재확인 필요'}<br>스킬 설치·도구 연결은 이 가이드북이 실행하지 않습니다. Codex에서는 설치된 스킬을 이름으로 요청하거나 $로 선택할 수 있습니다. 다른 도구에서는 호출 방식이 다를 수 있습니다.</div>`;
  if(t.motionControls)body+=`<h3>움직임 조절값 읽기</h3><p>동작 시간은 한 번 움직이는 데 걸리는 시간, 시작 지연은 움직이기 전 기다리는 시간입니다. 1000ms는 1초입니다. 스태거의 카드 간격은 다음 카드가 등장하기까지의 시간차입니다. 가속감은 일정하게 움직일지 끝에서 천천히 멈출지 정합니다.</p><p>아래 요청문은 기본값 예시입니다. 카드에서 바꾼 값에 맞게 숫자와 가속감을 수정해 사용하세요.</p>`;
+ if(t.category==='Codex CLI'){
+  if(t.command)body+=promptBlock(t.command[0],t.command[1],'commandText');
+  if(t.secondCommand)body+=promptBlock(t.secondCommand[0],t.secondCommand[1],'secondCommandText');
+  body+=`<p>${esc(t.tip)}</p><p class="source-tag">OpenAI 공식 문서 확인 · 2026.12.01</p>`;
+ }
  body+=promptBlock(t.demo?'만들기 요청문':'실전에 쓸 요청문',prompt,'prompt');
  if(t.edit)body+=promptBlock('수정 요청문',t.edit,'edit');
  if(t.keywords)body+=`<h3>코드에서 찾을 단어</h3><p>편집기에서 Ctrl+F로 검색할 때 참고하세요.</p><code>${esc(t.keywords)}</code>`;
@@ -98,12 +104,13 @@ function detail(id){const t=ITEMS.find(x=>x.id===id);if(!t)return;activeItem=t;r
 }
 async function copyText(text){try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);else{const a=document.createElement('textarea');a.value=text;a.style.cssText='position:fixed;left:0;top:0;opacity:0';$('#drawer-body').append(a);a.select();if(!document.execCommand('copy'))throw Error('copy');a.remove();}toast('요청문을 복사했어요. 필요한 항목을 바꿔 사용하세요.');}catch{const area=document.createElement('textarea');area.value=text;area.readOnly=true;$('#drawer-body').append(area);area.focus();area.select();toast('자동 복사가 제한됩니다. 선택한 내용을 직접 복사해 주세요.');}}
 function manage(){openDrawer('즐겨찾기·기록 관리','THIS BROWSER',`<p>즐겨찾기 ${record.favorites.length}개</p><div class="notice">이 브라우저에만 저장합니다. PC·휴대폰 자동 동기화는 제공하지 않습니다. 브라우저 데이터 삭제·시크릿 모드·다른 주소에서는 기록이 유지되지 않을 수 있습니다.${storageAvailable?'':' 현재 브라우저에서 저장을 사용할 수 없습니다.'}</div><h3>기기를 바꿀 때</h3><p>기록 파일을 내보내 다른 기기로 옮긴 뒤 가져오세요. 기존 기록과 합쳐집니다. 파일에는 카드 번호와 최근 위치가 들어갑니다. 이전 버전의 학습 표시 데이터도 지우지 않고 보존합니다.</p><div class="tools"><button data-export class="primary">기록 내보내기</button><label class="file-label">기록 가져오기<input type="file" id="import-file" accept="application/json,.json"></label></div>${record.last?`<h3>최근 본 카드</h3><button data-resume="${record.last}">${esc(ITEMS.find(t=>t.id===record.last)?.title)}</button>`:''}`);}
-function about(){openDrawer('보고, 눌러 보고, 요청하기','ABOUT THIS GUIDE',`<p>원본 UI 사전의 검색·분류·카드와 동작 체험을 유지하고, 요청문과 자세한 설명을 드로어로 분리했습니다.</p><h3>처음부터 배포까지 · v1.3</h3><p>2026.11.23 기획·설계·개발·검증·배포·개선 6단계 실습 코스를 추가했습니다. 시험 일정 관리 가상 프로젝트의 흐름도·할 일·예시·완료 기준·요청문을 볼 수 있습니다. 실습 구성과 참고 자료는 코스에서 별도로 확인할 수 있습니다.</p><h3>자료 구성</h3><p>사용자 제공 UI 용어 24개, 기존 스킬 35개, 기초 개념 18개, 추가 스킬 3개로 총 80개입니다. 기존 항목의 설명과 설치 참고 내용은 보존했습니다. v1.2에서 AI 에이전트와 스킬·플러그인·MCP 비교를 추가하고, 기존 움직임 체험의 시간·지연·가속감을 조절할 수 있게 했습니다.</p><h3>자료의 확인 상태</h3><p>추가 스킬 3개와 기존 스킬 5개의 SKILL.md는 2026년 10월 27일 확인했습니다. 나머지 기존 항목은 최신 원문 재확인이 필요한 것으로 표시합니다. 별점 수치를 품질 순위로 표시하지 않습니다.</p><p><a href="https://learn.chatgpt.com/docs/build-skills" target="_blank" rel="noopener">OpenAI 공식 스킬 안내</a><br><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website" target="_blank" rel="noopener">MDN 웹 개발 입문</a><br><a href="https://git-scm.com/docs/gittutorial" target="_blank" rel="noopener">Git 공식 입문</a></p><h3>회사에서 사용하기</h3><p>로그인과 AI 연결 없이 열립니다. 외부 글꼴·분석 서비스·CDN을 사용하지 않습니다. 출처 링크를 누르면 외부 사이트로 이동합니다. 회사망·휴대폰 실제 기기 접근은 별도 확인이 필요합니다.</p><h3>체험과 실제 작업의 차이</h3><p>UI 체험은 이 화면 안에서만 작동합니다. 개발 개념·스킬 체험은 학습용 예시이며 실제 도구 실행이나 성능 측정값이 아닙니다. </p>`);}
+function about(){openDrawer('보고, 눌러 보고, 요청하기','ABOUT THIS GUIDE',`<p>원본 UI 사전의 검색·분류·카드와 동작 체험을 유지하고, 요청문과 자세한 설명을 드로어로 분리했습니다.</p><h3>처음부터 배포까지 · v1.3</h3><p>2026.11.23 기획·설계·개발·검증·배포·개선 6단계 실습 코스를 추가했습니다. 시험 일정 관리 가상 프로젝트의 흐름도·할 일·예시·완료 기준·요청문을 볼 수 있습니다. 실습 구성과 참고 자료는 코스에서 별도로 확인할 수 있습니다.</p><h3>자료 구성</h3><p>사용자 제공 UI 용어 24개, 기존 스킬 35개, 기초 개념 18개, 추가 스킬 3개로 기존 80개이며, Codex CLI 주제 7개를 포함해 총 87개입니다. 기존 항목의 설명과 설치 참고 내용은 보존했습니다. v1.2에서 AI 에이전트와 스킬·플러그인·MCP 비교를 추가하고, 기존 움직임 체험의 시간·지연·가속감을 조절할 수 있게 했습니다.</p><h3>자료의 확인 상태</h3><p>추가 스킬 3개와 기존 스킬 5개의 SKILL.md는 2026년 10월 27일 확인했습니다. 나머지 기존 항목은 최신 원문 재확인이 필요한 것으로 표시합니다. 별점 수치를 품질 순위로 표시하지 않습니다.</p><p><a href="https://learn.chatgpt.com/docs/build-skills" target="_blank" rel="noopener">OpenAI 공식 스킬 안내</a><br><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website" target="_blank" rel="noopener">MDN 웹 개발 입문</a><br><a href="https://git-scm.com/docs/gittutorial" target="_blank" rel="noopener">Git 공식 입문</a></p><h3>회사에서 사용하기</h3><p>로그인과 AI 연결 없이 열립니다. 외부 글꼴·분석 서비스·CDN을 사용하지 않습니다. 출처 링크를 누르면 외부 사이트로 이동합니다. 회사망·휴대폰 실제 기기 접근은 별도 확인이 필요합니다.</p><h3>체험과 실제 작업의 차이</h3><p>UI 체험은 이 화면 안에서만 작동합니다. 개발 개념·스킬 체험은 학습용 예시이며 실제 도구 실행이나 성능 측정값이 아닙니다. </p>`);}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-exp-action')){experienceAction(b);return;}
  if(b.hasAttribute('data-start-course')||b.hasAttribute('data-records')||b.hasAttribute('data-about')||b.hasAttribute('data-tab')){if($('#nav-dialog').open)$('#nav-dialog').close();}
  if(b.hasAttribute('data-start-course'))startCourse(0);
+ if(b.hasAttribute('data-cli'))showCli();
  if(b.hasAttribute('data-records'))manage();
  if(b.hasAttribute('data-about'))about();
  if(b.hasAttribute('data-tab')){closeJourney();tab=b.dataset.tab;category='전체';situation='';course=-1;render();}
@@ -129,4 +136,17 @@ $('#drawer').addEventListener('click',e=>{if(e.target===$('#drawer')){const r=e.
 $('#drawer').addEventListener('cancel',e=>{e.preventDefault();closeDrawer();});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!$('#drawer').open&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();$('#q').focus();}});
 window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const x=JSON.parse(e.newValue);if(validRecord(x)){record={favorites:x.favorites.filter(id=>ids.has(id)),completed:x.completed.filter(id=>ids.has(id)),last:ids.has(x.last)?x.last:null};render();}}catch{}}});
+function showCli(){
+ if($('#nav-dialog').open)$('#nav-dialog').close();
+ closeJourney();
+ tab='전체'; category='Codex CLI'; situation=''; course=-1;
+ $('#q').value=''; $('#sort').value='default';
+ history.replaceState(null,'','#codex-cli');
+ render();
+ $('#list-title').scrollIntoView({block:'start',behavior:'instant'});
+}
+const openCliOnLoad=location.hash==='#codex-cli';
+if(openCliOnLoad)category='Codex CLI';
 render();if(!storageAvailable)toast('기록 저장이 제한됩니다. 내보내기를 이용해 주세요.');
+if(openCliOnLoad)requestAnimationFrame(showCli);
+window.addEventListener('hashchange',()=>{if(location.hash==='#codex-cli')showCli();});
