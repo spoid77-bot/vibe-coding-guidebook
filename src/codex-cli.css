@@ -1,0 +1,23 @@
+.show-cli .header,.show-cli #situations,.show-cli #situation-example,
+.show-cli #journey-launch,.show-cli #journey-panel,.show-cli #course-panel,
+.show-cli .dictionary-section{display:none}
+#codex-cli{max-width:900px;margin:8px auto 24px}
+#codex-cli h2{margin:0;font-size:clamp(20px,4vw,28px)}
+#codex-cli p{margin:8px 0 16px;color:var(--muted)}
+.cli-group{border:1px solid #d3dfce;border-radius:8px;background:#fffefb;margin-bottom:8px}
+.cli-group summary{padding:10px 14px;font-weight:700;color:#17685b;cursor:pointer}
+.cli-group[open] summary{border-bottom:1px solid #dfe5de}
+.cli-group ul{padding:0 30px}
+.cli-group li{margin:6px 0}
+#codex-cli .cli-source-note{padding:0 14px;font-size:12px}
+.cli-entries{margin:0;padding:0 14px}
+.cli-entries>div{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.8fr) auto;gap:5px 12px;align-items:center;padding:7px 0}
+.cli-entries>div+div{border-top:1px solid #edf0e7}
+.cli-entries dt{font-weight:650;color:#164d43;overflow-wrap:anywhere}
+.cli-entries dd{margin:0;line-height:1.55}
+.cli-entries button{font-size:12px;min-height:32px;padding:3px 8px}
+@media(max-width:540px){
+  .cli-entries>div{grid-template-columns:minmax(0,1fr) auto;gap:2px 8px}
+  .cli-entries dd{grid-column:1;grid-row:2;font-size:13px}
+  .cli-entries button{grid-column:2;grid-row:1/span 2;min-height:40px}
+}

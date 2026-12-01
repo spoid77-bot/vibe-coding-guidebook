@@ -4,7 +4,6 @@ import { basics, additions, workflows, skillSteps, courses } from './src/content
 import { explainers } from './src/explainers.mjs';
 import { newConcepts, enhanceMotion } from './src/updates.mjs';
 import { journey, journeyDiagram } from './src/lifecycle.mjs';
-import { cliItems } from './src/codex-cli.mjs';
 const read=p=>fs.readFileSync(new URL(p,import.meta.url),'utf8').replace(/\r\n/g,'\n');
 const ui=read('references/ui_dictionary.html'), sk=read('references/skill-dictionary.html');
 const array=s=>vm.runInNewContext('('+s.match(/const RAW=(\[[\s\S]*?\n\]);/)[1]+')',{}, {timeout:1000});
@@ -19,7 +18,7 @@ const specific={
  'frontend-design':'https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md'
 };
 for(const t of skillItems){if(specific[t.id.slice(6)]){t.verified=true;t.sourceUrl=specific[t.id.slice(6)];}t.steps=skillSteps[t.id.slice(6)]||workflows[t.category];}
-const items=[...basics,...newConcepts,...uiItems,...skillItems,...additions,...cliItems];
+const items=[...basics,...newConcepts,...uiItems,...skillItems,...additions];
 enhanceMotion(items);
 for(const t of items){if(explainers[t.id]){t.originalDescription=t.description;Object.assign(t,explainers[t.id]);}}
 if(items.length!==new Set(items.map(t=>t.id)).size)throw Error('중복 ID');
@@ -34,15 +33,16 @@ const json=x=>JSON.stringify(x).replace(/</g,'\\u003c');
 for(const s of journey){if(s.related.some(id=>!items.some(t=>t.id===id)))throw Error('실습 코스 연결 누락: '+s.id);if(!s.prompt||!s.gate||s.tasks.length!==3)throw Error('실습 코스 설명 누락');}
 if(journey.length!==6||new Set(journey.map(s=>s.id)).size!==6)throw Error('실습 6단계 확인 실패');
 const data=`const ITEMS=${json(items)};const COURSES=${json(courses)};const JOURNEY=${json(journey.map(s=>({...s,svg:journeyDiagram(s)})))};const DEMO_DOC=${json(demoDoc)};`;
-const html=read('src/shell.html').replace('/*APP_CSS*/',read('src/style.css')+'\n'+read('src/responsive.css')+'\n'+read('src/wiki.css')+'\n'+read('src/lifecycle.css')).replace('/*APP_DATA*/',data).replace('/*EXPERIENCE_JS*/',read('src/experiences.js')).replace('/*APP_JS*/',read('src/app.js')+'\n'+read('src/lifecycle.js'));
+const css=['style','responsive','wiki','lifecycle','codex-cli'].map(name=>read(`src/${name}.css`)).join('\n');
+const html=read('src/shell.html').replace('<!--CODEX_CLI-->',()=>read('src/codex-cli.html')).replace('/*APP_CSS*/',css).replace('/*APP_DATA*/',data).replace('/*EXPERIENCE_JS*/',read('src/experiences.js')).replace('/*APP_JS*/',read('src/app.js')+'\n'+read('src/lifecycle.js'));
 new vm.Script(html.match(/<script>([\s\S]*)<\/script>/)[1]);
 const renderCheck=vm.runInNewContext(data+'\n'+read('src/app.js').split('const KEY=')[0]+'\n'+read('src/experiences.js')+'\nITEMS.filter(t=>t.experience).map(t=>experienceView(t))',{}, {timeout:3000});
-if(renderCheck.length!==56+cliItems.length||renderCheck.some(s=>!s.includes('data-exp=')))throw Error('체험 렌더링 확인 실패');
-if(items.length-cliItems.length!==80||cliItems.length!==7)throw Error('사전 수록 범위 확인 실패');
+if(renderCheck.length!==56||renderCheck.some(s=>!s.includes('data-exp=')))throw Error('체험 렌더링 확인 실패');
+if(items.length!==80)throw Error('사전 수록 범위 확인 실패');
 fs.mkdirSync(new URL('dist/',import.meta.url),{recursive:true});
 fs.writeFileSync(new URL('dist/index.html',import.meta.url),html);
 fs.writeFileSync(new URL('dist/.nojekyll',import.meta.url),'');
 fs.mkdirSync(new URL('docs/',import.meta.url),{recursive:true});
 fs.writeFileSync(new URL('docs/index.html',import.meta.url),html);
 fs.writeFileSync(new URL('docs/.nojekyll',import.meta.url),'');
-console.log(JSON.stringify({items:items.length,ui:uiItems.length,originalSkills:skillItems.length,newSkills:additions.length,basics:basics.length+newConcepts.length,cli:cliItems.length,bytes:Buffer.byteLength(html)}));
+console.log(JSON.stringify({items:items.length,ui:uiItems.length,originalSkills:skillItems.length,newSkills:additions.length,basics:basics.length+newConcepts.length,bytes:Buffer.byteLength(html)}));
