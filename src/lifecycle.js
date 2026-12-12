@@ -1,7 +1,7 @@
 let journeyActive=false;
 function journeyHash(id){history.replaceState(null,'','#journey'+(id?'-'+id:''));}
 function showJourney(id){
- closeCli();
+ closeReference();
  course=-1;renderCourse();
  journeyActive=true;$('#journey-panel').hidden=false;$('#journey-launch').hidden=true;
  if($('#nav-dialog').open)$('#nav-dialog').close();

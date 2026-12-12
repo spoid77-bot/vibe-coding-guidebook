@@ -1,0 +1,13 @@
+#skill-picks{max-width:900px;margin:8px auto 24px}
+#skill-picks h2{margin:0;font-size:clamp(20px,4vw,28px)}
+#skill-picks p{color:var(--muted);line-height:1.65}
+.skill-picks-nav,.skill-pick-links{display:flex;flex-wrap:wrap;gap:8px 16px}
+.skill-picks-nav{margin:0 0 14px}
+.skill-picks-nav a{border:1px solid #d3dfce;background:#fffefb;border-radius:6px;padding:7px 10px}
+.skill-picks-intro,.skill-picks-list{margin:10px 14px}
+.skill-pick{border-top:1px solid #edf0e7}
+#skill-picks .skill-pick summary{padding:9px 0;border:0;color:var(--ink);font-weight:400}
+.skill-pick summary>span{margin-left:4px;font-size:11px;color:#17685b;background:#e8f2ec;padding:2px 5px;border-radius:4px}
+.skill-pick summary>small{display:block;color:var(--muted);margin:2px 0 0 15px;line-height:1.55;font-size:13px}
+.skill-pick>p,.skill-pick-links{margin:4px 0 9px 15px}
+.skill-pick-links,.skill-pick-note,#skill-picks .skill-picks-credit{font-size:12px}

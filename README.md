@@ -2,6 +2,10 @@
 
 검색하고, 동작을 체험하고, 필요한 요청문을 복사하는 한국어 입문 가이드북입니다.
 
+## v1.6 — AI 도구별 추천 스킬
+
+Claude, ChatGPT, Google Antigravity에 걸쳐 21개 항목을 정리했습니다. PICKIT 쇼츠와 추가 영상의 챕터를 바탕으로 스킬, 플러그인, 제품 기능, 요청 방식을 구분하고 가상 연습 예시와 원문을 연결했습니다. [추천 스킬 바로가기](https://spoid77-bot.github.io/vibe-coding-guidebook/?v=20261212#skill-picks)
+
 ## v1.5 — Codex CLI 명령어
 
 PowerShell과 Codex 입력창에서 자주 쓰는 명령 20개와 용어 5개를 접이식 목록으로 정리했습니다.

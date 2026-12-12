@@ -1,6 +1,6 @@
-.show-cli .header,.show-cli #situations,.show-cli #situation-example,
-.show-cli #journey-launch,.show-cli #journey-panel,.show-cli #course-panel,
-.show-cli .dictionary-section{display:none}
+.show-reference .header,.show-reference #situations,.show-reference #situation-example,
+.show-reference #journey-launch,.show-reference #journey-panel,.show-reference #course-panel,
+.show-reference .dictionary-section{display:none}
 #codex-cli{max-width:900px;margin:8px auto 24px}
 #codex-cli h2{margin:0;font-size:clamp(20px,4vw,28px)}
 #codex-cli p{margin:8px 0 16px;color:var(--muted)}
